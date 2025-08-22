@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Main container for the Users Who Attempted Quizzes page.
+     - max-w-7xl: Sets a maximum width for the content on larger screens.
+     - mx-auto: Centers the content horizontally.
+     - py-12 px-8: Generous padding for overall layout.
+     - bg-gray-100 dark:bg-gray-950: Background color for light and dark modes, providing a clean, deep base.
+     - rounded-xl: Subtle rounded corners.
+     - shadow-2xl: Prominent shadow for depth.
+     - animate-fadeInUp: Applies a fade-in and slide-up animation on load for a smooth entrance. -->
+<div class="max-w-7xl mx-auto py-12 px-8 bg-gray-100 dark:bg-gray-950 rounded-xl shadow-2xl animate-fadeInUp">
+    <!-- Main Heading for the Users List.
+         - text-5xl font-extrabold: Large and very bold text.
+         - text-blue-800 dark:text-blue-300: Text color for the new professional theme.
+         - text-center: Centers the text.
+         - mb-12: Bottom margin.
+         - pb-4 border-b-4 border-yellow-500 dark:border-yellow-400: Prominent bottom border for emphasis, using a vibrant yellow accent.
+         - inline-block mx-auto: Allows the border to fit the text width and centers the heading.
+         - transform hover:scale-105 transition-transform duration-300: Subtle scale animation on hover. -->
+    <h1 class="text-5xl font-extrabold text-blue-800 dark:text-blue-300 text-center mb-12 pb-4 border-b-4 border-yellow-500 dark:border-yellow-400 inline-block mx-auto transform hover:scale-105 transition-transform duration-300">Users Who Attempted Quizzes</h1>
+
+    <!-- Table container.
+         - overflow-x-auto: Enables horizontal scrolling on small screens if the table content overflows.
+         - bg-white dark:bg-gray-800: Background color for light and dark modes.
+         - rounded-xl: Rounded corners.
+         - shadow-lg: Larger shadow.
+         - border border-gray-200 dark:border-gray-700: Subtle border around the table. -->
+    <div class="overflow-x-auto bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+        <!-- Table element.
+             - min-w-full: Ensures the table takes at least the full width of its container.
+             - divide-y divide-gray-200 dark:divide-gray-700: Horizontal dividers between rows. -->
+        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <!-- Table Header.
+                 - bg-blue-50 dark:bg-blue-900: Background color for the header, using a light blue. -->
+            <thead class="bg-blue-50 dark:bg-blue-900">
+                <tr>
+                    <!-- Table Header Cells.
+                         - px-6 py-4: Padding.
+                         - text-left: Left-align text.
+                         - text-sm font-semibold: Font size and semi-bold weight.
+                         - text-blue-700 dark:text-blue-200: Text color for light and dark modes.
+                         - uppercase tracking-wider: Uppercase text with wider letter spacing.
+                         - border-b border-gray-200 dark:border-gray-700: Bottom border for separation. -->
+                    <th class="px-6 py-4 text-left text-sm font-semibold text-blue-700 dark:text-blue-200 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">Name</th>
+                    <th class="px-6 py-4 text-left text-sm font-semibold text-blue-700 dark:text-blue-200 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">Email</th>
+                    <th class="px-6 py-4 text-left text-sm font-semibold text-blue-700 dark:text-blue-200 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">Date of Birth</th>
+                    <th class="px-6 py-4 text-left text-sm font-semibold text-blue-700 dark:text-blue-200 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">Gender</th>
+                </tr>
+            </thead>
+            <!-- Table Body.
+                 - bg-white dark:bg-gray-800: Background color for table rows.
+                 - divide-y divide-gray-100 dark:divide-gray-700: Horizontal dividers between body rows. -->
+            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-700">
+                {% for user in users %}
+                <!-- Table Row.
+                     - even:bg-gray-50 dark:even:bg-gray-700: Alternating row background for better readability.
+                     - hover:bg-blue-100 dark:hover:bg-blue-700: More prominent background change on hover. -->
+                <tr class="even:bg-gray-50 dark:even:bg-gray-700 hover:bg-blue-100 dark:hover:bg-blue-700 transition-colors duration-150">
+                    <!-- Table Data Cells.
+                         - px-6 py-4: Padding.
+                         - text-base text-gray-800 dark:text-gray-100: Font size and color. -->
+                    <td class="px-6 py-4 text-base text-gray-800 dark:text-gray-100">{{ user.name }}</td>
+                    <td class="px-6 py-4 text-base text-gray-800 dark:text-gray-100">{{ user.email }}</td>
+                    <td class="px-6 py-4 text-base text-gray-800 dark:text-gray-100">{{ user.dob }}</td>
+                    <td class="px-6 py-4 text-base text-gray-800 dark:text-gray-100">{{ user.gender }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Message when no users are available.
+         - text-center text-xl text-gray-700 dark:text-gray-300: Centered, larger text with themed colors.
+         - bg-gray-100 dark:bg-gray-700: Background color.
+         - mt-16 p-6 rounded-xl shadow-md: Spacing, padding, rounded corners, and shadow.
+         - mx-auto max-w-lg: Centers the message and sets max width.
+         - animate-fadeIn: Fade-in animation.
+         - border-l-4 border-yellow-400 dark:border-yellow-600: Left border for accent. -->
+    {% if not users %}
+        <p class="text-center text-xl text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 mt-16 p-6 rounded-xl shadow-md mx-auto max-w-lg animate-fadeIn border-l-4 border-yellow-400 dark:border-yellow-600">
+            <svg class="w-9 h-9 mx-auto mb-4 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            No users have attempted quizzes yet.
+        </p>
+    {% endif %}
+</div>
+{% endblock %}

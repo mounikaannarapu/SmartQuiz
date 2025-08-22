@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}My Quiz Results - SmartQuiz{% endblock %}
+
+{% block content %}
+<!-- Main container for the My Quiz Results page.
+     - max-w-4xl: Sets a maximum width for the content on larger screens.
+     - mx-auto: Centers the content horizontally.
+     - py-12 px-8: Generous padding for overall layout.
+     - bg-gray-100 dark:bg-gray-950: Background color for light and dark modes, providing a clean, deep base.
+     - rounded-xl: Subtle rounded corners.
+     - shadow-2xl: Prominent shadow for depth.
+     - animate-fadeInUp: Applies a fade-in and slide-up animation on load for a smooth entrance. -->
+<div class="max-w-4xl mx-auto py-12 px-8 bg-gray-100 dark:bg-gray-950 rounded-xl shadow-2xl animate-fadeInUp">
+    <!-- Back to Dashboard Link.
+         - inline-flex items-center: Aligns icon and text.
+         - mb-10: Bottom margin.
+         - font-bold text-emerald-600 dark:text-emerald-300: Bold text with themed color.
+         - hover:underline hover:text-emerald-800 dark:hover:text-emerald-200: Underline and color change on hover.
+         - transition-colors duration-200: Smooth color transition. -->
+
+    <!-- Main Heading for My Quiz Results.
+         - text-5xl font-extrabold: Large and very bold text.
+         - text-emerald-700 dark:text-emerald-300: Text color for the professional theme.
+         - text-center: Centers the text.
+         - mb-12: Bottom margin.
+         - pb-4 border-b-4 border-amber-500 dark:border-amber-400: Prominent bottom border for emphasis.
+         - inline-block mx-auto: Allows the border to fit the text width and centers the heading.
+         - transform hover:scale-105 transition-transform duration-300: Subtle scale animation on hover. -->
+    <h1 class="text-5xl font-extrabold text-emerald-700 dark:text-emerald-300 text-center mb-12 pb-4 border-b-4 border-amber-500 dark:border-amber-400 inline-block mx-auto transform hover:scale-105 transition-transform duration-300">My Quiz Results</h1>
+
+    {% if results %}
+        <!-- List of Quiz Results.
+             - space-y-6: Adds vertical spacing between result items. -->
+        <ul class="space-y-6">
+            {% for item in results %}
+                <!-- Individual Quiz Result Item.
+                     - flex justify-between items-center: Uses flexbox to space out content.
+                     - bg-white dark:bg-gray-800: Background color for light and dark modes.
+                     - rounded-xl: Rounded corners.
+                     - p-6: Generous padding.
+                     - shadow-lg hover:shadow-xl: Larger shadow with hover effect.
+                     - transition-all duration-300: Smooth transitions.
+                     - transform hover:-translate-y-2: Lift effect on hover.
+                     - border-l-8 border-emerald-400 dark:border-emerald-600: Left border for accent. -->
+                <li class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white dark:bg-gray-800 rounded-xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-l-8 border-emerald-400 dark:border-emerald-600">
+                    <div>
+                        <!-- Quiz Title.
+                             - text-2xl font-semibold text-gray-800 dark:text-gray-100: Larger, semi-bold text with themed color.
+                             - mb-2: Bottom margin. -->
+                        <h3 class="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-2">{{ item.quiz.title }}</h3>
+                        <!-- Score Information.
+                             - text-lg text-gray-700 dark:text-gray-200: Larger text for score.
+                             - font-bold text-amber-600 dark:text-amber-400: Bold and themed color for score numbers. -->
+                        <p class="text-lg text-gray-700 dark:text-gray-200">Score: <span class="font-bold text-amber-600 dark:text-amber-400">{{ item.score }}</span> / <span class="font-bold text-amber-600 dark:text-amber-400">{{ item.total }}</span></p>
+                        <!-- Last Attempt Timestamp.
+                             - text-sm text-gray-500 dark:text-gray-400: Smaller, subtle text. -->
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Last Attempt: {{ item.timestamp.strftime('%Y-%m-%d %H:%M') }}</p>
+                    </div>
+                    <!-- View Details Button.
+                         - inline-block: Allows padding and margin.
+                         - mt-4 sm:mt-0: Top margin for mobile, reset for desktop.
+                         - bg-emerald-600 text-white: Emerald background with white text.
+                         - px-6 py-3: Padding.
+                         - rounded-full: Fully rounded button.
+                         - hover:bg-emerald-700: Darker emerald on hover.
+                         - transition-all duration-300: Smooth transitions.
+                         - font-bold shadow-md hover:shadow-lg transform hover:scale-105: Bold text, shadow, and scale animation on hover. -->
+                    <a href="{{ url_for('result', quiz_id=item.quiz.id) }}"
+                       class="inline-block bg-emerald-600 text-white px-6 py-3 rounded-full hover:bg-emerald-700 transition-all duration-300 font-bold shadow-md hover:shadow-lg transform hover:scale-105 mt-4 sm:mt-0">
+                        <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        View Details
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <!-- Message when no quizzes are attempted yet.
+             - text-center text-xl text-gray-700 dark:text-gray-300: Centered, larger text with themed colors.
+             - bg-gray-100 dark:bg-gray-700: Background color.
+             - mt-16 p-6 rounded-xl shadow-md: Spacing, padding, rounded corners, and shadow.
+             - mx-auto max-w-lg: Centers the message and sets max width.
+             - animate-fadeIn: Fade-in animation.
+             - border-l-4 border-amber-400 dark:border-amber-600: Left border for accent. -->
+        <p class="text-center text-xl text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 mt-16 p-6 rounded-xl shadow-md mx-auto max-w-lg animate-fadeIn border-l-4 border-amber-400 dark:border-amber-600">
+            <svg class="w-9 h-9 mx-auto mb-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            You haven't attempted any quizzes yet.
+        </p>
+    {% endif %}
+</div>
+{% endblock %}

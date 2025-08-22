@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}About - SmartQuiz{% endblock %}
+
+{% block content %}
+<!-- Main container for the About Us page.
+     - py-12 px-8: Generous padding for overall layout.
+     - max-w-6xl mx-auto: Sets a maximum width and centers the content horizontally.
+     - bg-gray-100 dark:bg-gray-950: Background color for light and dark modes, providing a clean, deep base.
+     - rounded-xl: Subtle rounded corners.
+     - shadow-2xl: Prominent shadow for depth.
+     - animate-fadeInUp: Applies a fade-in and slide-up animation on load for a smooth entrance. -->
+<section class="py-12 px-8 max-w-6xl mx-auto bg-gray-100 dark:bg-gray-950 rounded-xl shadow-2xl animate-fadeInUp">
+    <div class="text-center mb-12">
+        <!-- Main Heading for the About SmartQuiz section.
+             - text-5xl font-extrabold: Large and very bold text.
+             - text-emerald-700 dark:text-emerald-300: Text color for the professional theme.
+             - mb-4: Bottom margin.
+             - pb-4 border-b-4 border-amber-500 dark:border-amber-400: Prominent bottom border for emphasis.
+             - inline-block mx-auto: Allows the border to fit the text width and centers the heading.
+             - transform hover:scale-105 transition-transform duration-300: Subtle scale animation on hover. -->
+        <h1 class="text-5xl md:text-5xl font-extrabold text-emerald-700 dark:text-emerald-300 mb-4 pb-4 border-b-4 border-amber-500 dark:border-amber-400 inline-block mx-auto transform hover:scale-105 transition-transform duration-300">About SmartQuiz</h1>
+        <!-- Sub-heading/Description for the About section.
+             - text-gray-700 dark:text-gray-200: Text color for light and dark modes.
+             - text-lg md:text-xl: Responsive font size.
+             - max-w-3xl mx-auto: Sets max width and centers the paragraph. -->
+        <p class="text-gray-700 dark:text-gray-200 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
+            SmartQuiz is a modern platform designed to simplify the assessment process for educators and enhance learning for students — all with powerful analytics and a user-friendly interface.
+        </p>
+    </div>
+
+    <!-- Grid for Mission, Features, and Benefits sections.
+         - grid md:grid-cols-2 lg:grid-cols-2: Responsive grid layout.
+         - gap-8: Increased gap between cards. -->
+    <div class="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
+        <!-- Mission Card.
+             - bg-white dark:bg-gray-800: Background color for light and dark modes.
+             - p-8: Generous padding.
+             - rounded-xl: Rounded corners.
+             - shadow-lg hover:shadow-xl: Larger shadow with hover effect.
+             - transition-all duration-300: Smooth transitions.
+             - transform hover:-translate-y-2: Lift effect on hover.
+             - border-l-8 border-emerald-400 dark:border-emerald-600: Left border for accent. -->
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-l-8 border-emerald-400 dark:border-emerald-600">
+            <!-- Card Heading.
+                 - text-2xl font-semibold text-emerald-700 dark:text-emerald-300: Themed text color.
+                 - mb-4 pb-2 border-b-2 border-amber-300 dark:border-amber-500: Bottom border for separation. -->
+            <h2 class="text-2xl font-semibold text-emerald-700 dark:text-emerald-300 mb-4 pb-2 border-b-2 border-amber-300 dark:border-amber-500">🎯 Our Mission</h2>
+            <p class="text-gray-700 dark:text-gray-200 text-base leading-relaxed">
+                To make online assessments smarter, more engaging, and accessible for everyone — from classrooms to corporate training. We aim to help users focus on learning and improvement, not on logistics.
+            </p>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-l-8 border-amber-400 dark:border-amber-600">
+            <h2 class="text-2xl font-semibold text-emerald-700 dark:text-emerald-300 mb-4 pb-2 border-b-2 border-amber-300 dark:border-amber-500">✨ Key Features</h2>
+            <ul class="text-gray-700 dark:text-gray-200 list-disc list-inside space-y-2">
+                <li>OTP-secured registration for safe and verified access</li>
+                <li>Diverse question formats: Multiple Choice, Fill in the Blanks, True/False</li>
+                <li>Bulk question upload through Excel for faster quiz creation</li>
+                <li>Instant scoring with immediate result display</li>
+                <li>Separate dashboards tailored for Admins and Users</li>
+                <li>Real-time analytics featuring interactive charts with Chart.js</li>
+                <li>Detailed reports on quiz attempts, average completion time, and user engagement</li>
+                <li>User role management for Admin, Educator, and Student access control</li>
+                <li>Secure data storage with easy access to quiz history and results</li>
+                <li>Responsive design for seamless use on desktop and mobile devices</li>
+            </ul>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-l-8 border-rose-400 dark:border-rose-600">
+            <h2 class="text-2xl font-semibold text-emerald-700 dark:text-emerald-300 mb-4 pb-2 border-b-2 border-amber-300 dark:border-amber-500">👨‍🎓 Benefits for Students</h2>
+            <p class="text-gray-700 dark:text-gray-200 text-base leading-relaxed">
+                Students can take quizzes anytime, anywhere. They receive instant feedback and can track their progress through detailed performance analytics. Visual charts help identify strengths and areas for improvement, enabling smarter study habits and better results.
+            </p>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-l-8 border-emerald-400 dark:border-emerald-600">
+            <h2 class="text-2xl font-semibold text-emerald-700 dark:text-emerald-300 mb-4 pb-2 border-b-2 border-amber-300 dark:border-amber-500">👩‍🏫 Benefits for Educators & Admins</h2>
+            <p class="text-gray-700 dark:text-gray-200 text-base leading-relaxed">
+                Educators can effortlessly create and manage quizzes, monitor student performance, and generate insightful reports. Admins gain comprehensive oversight of platform usage, user roles, and quiz statistics, enabling data-driven decisions to improve learning outcomes.
+            </p>
+        </div>
+    </div>
+
+    <!-- Closing Note Section.
+         - mt-16: Top margin.
+         - text-center max-w-3xl mx-auto: Centers the paragraph and sets max width. -->
+    <div class="mt-16 text-center max-w-3xl mx-auto">
+        <p class="text-xl text-gray-700 dark:text-gray-200">
+            Whether you're running a classroom quiz, preparing for an exam, or evaluating a team — SmartQuiz provides a seamless, insightful, and secure solution for all your assessment needs.
+        </p>
+    </div>
+</section>
+{% endblock %}

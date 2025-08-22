@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Main container for the Edit Profile page.
+     - max-w-xl: Sets a maximum width for the form on larger screens.
+     - mx-auto: Centers the form horizontally.
+     - mt-12: Adds top margin for spacing from the top of the page.
+     - p-10: Generous padding inside the container for a spacious feel.
+     - bg-white dark:bg-gray-900: Background color for light and dark modes, providing a clean, deep base.
+     - rounded-2xl: More pronounced rounded corners for a softer look.
+     - shadow-2xl: Prominent shadow for depth.
+     - border-t-8 border-emerald-500 dark:border-emerald-600: A strong top border accent in emerald.
+     - animate-fadeInUp: Applies a fade-in and slide-up animation on load for a smooth entrance. -->
+<div class="max-w-xl mx-auto mt-12 p-10 bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border-t-8 border-emerald-500 dark:border-emerald-600 animate-fadeInUp">
+    <!-- Heading for the form.
+         - text-4xl font-extrabold: Large and very bold text.
+         - text-gray-800 dark:text-gray-100: Text color for the new professional theme.
+         - text-center: Centers the text.
+         - mb-10: Bottom margin.
+         - pb-4 border-b-4 border-amber-400 dark:border-amber-600: Prominent bottom border for emphasis, using an amber accent.
+         - inline-block mx-auto: Allows the border to fit the text width and centers the heading.
+         - transform hover:scale-105 transition-transform duration-300: Subtle scale animation on hover. -->
+    <h2 class="text-4xl font-extrabold text-gray-800 dark:text-gray-100 text-center mb-10 pb-4 border-b-4 border-amber-400 dark:border-amber-600 inline-block mx-auto transform hover:scale-105 transition-transform duration-300">Edit Profile</h2>
+
+    <!-- Form for editing the profile.
+         - method="POST": Standard form method.
+         - space-y-7: Adds vertical spacing between form elements. -->
+    <form method="POST" class="space-y-7">
+        <div>
+            <!-- Label for Name.
+                 - block: Makes the label a block-level element.
+                 - text-gray-700 dark:text-gray-200: Text color for light and dark modes.
+                 - font-semibold: Semi-bold font.
+                 - mb-2: Bottom margin. -->
+            <label for="name" class="block text-gray-700 dark:text-gray-200 font-semibold mb-2">Name:</label>
+            <!-- Input field for Name.
+                 - w-full: Takes full width.
+                 - px-4 py-3: Padding inside the input.
+                 - border border-gray-300 dark:border-gray-700: Border color.
+                 - rounded-lg: Rounded corners.
+                 - bg-gray-50 dark:bg-gray-800: Background color for input.
+                 - text-gray-800 dark:text-gray-100: Text color for input.
+                 - focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent: Focus styles with emerald ring.
+                 - shadow-sm: Small shadow. -->
+            <input
+                type="text"
+                name="name"
+                id="name"
+                value="{{ user.name }}"
+                required
+                class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent shadow-sm transition-all duration-200"
+            >
+        </div>
+
+        <div>
+            <label for="email" class="block text-gray-700 dark:text-gray-200 font-semibold mb-2">Email:</label>
+            <!-- Input field for Email.
+                 - readonly: Makes the input non-editable.
+                 - bg-gray-200 dark:bg-gray-700: Different background for readonly state.
+                 - text-gray-600 dark:text-gray-400: Text color for readonly state.
+                 - cursor-not-allowed: Changes cursor to indicate non-interactivity. -->
+            <input
+                type="email"
+                name="email"
+                id="email"
+                value="{{ user.email }}"
+                readonly
+                class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 cursor-not-allowed focus:outline-none shadow-sm"
+            >
+        </div>
+
+        <div>
+            <label for="phone" class="block text-gray-700 dark:text-gray-200 font-semibold mb-2">Phone:</label>
+            <input
+                type="text"
+                name="phone"
+                id="phone"
+                value="{{ user.phone or '' }}"
+                required
+                class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent shadow-sm transition-all duration-200"
+            >
+        </div>
+
+        <div>
+            <label for="address" class="block text-gray-700 dark:text-gray-200 font-semibold mb-2">Address:</label>
+            <input
+                type="text"
+                name="address"
+                id="address"
+                value="{{ user.address or '' }}"
+                required
+                class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent shadow-sm transition-all duration-200"
+            >
+        </div>
+
+        <div>
+            <label for="dob" class="block text-gray-700 dark:text-gray-200 font-semibold mb-2">Date of Birth:</label>
+            <input
+                type="date"
+                name="dob"
+                id="dob"
+                value="{% if user.dob %}{{ user.dob.strftime('%Y-%m-%d') }}{% else %}{% endif %}"
+                required
+                class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent shadow-sm transition-all duration-200"
+            >
+        </div>
+
+        <div>
+            <label for="gender" class="block text-gray-700 dark:text-gray-200 font-semibold mb-2">Gender:</label>
+            <!-- Select element for Gender.
+                 - Consistent styling with input fields. -->
+            <select
+                name="gender"
+                id="gender"
+                required
+                class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent shadow-sm transition-all duration-200"
+            >
+                <option value="Male" {% if user.gender == 'Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if user.gender == 'Female' %}selected{% endif %}>Female</option>
+                <option value="Other" {% if user.gender == 'Other' %}selected{% endif %}>Other</option>
+            </select>
+        </div>
+
+        <!-- Update Profile Button.
+             - w-full: Takes full width.
+             - px-10 py-4: Generous padding.
+             - bg-emerald-600 text-white: Emerald background with white text.
+             - rounded-full: Fully rounded button.
+             - hover:bg-emerald-700: Darker emerald on hover.
+             - transition-all duration-300: Smooth transitions.
+             - font-bold shadow-lg transform hover:scale-105: Bold text, shadow, and scale animation on hover. -->
+        <button
+            type="submit"
+            class="w-full px-10 py-4 bg-emerald-600 text-white rounded-full hover:bg-emerald-700 transition-all duration-300 font-bold shadow-lg transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
+        >
+            <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-3m-4-4l-4 4m0 0l-4 4m4-4h.01M16 7a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            Update Profile
+        </button>
+    </form>
+
+    <!-- Back to Profile Link.
+         - block text-center mt-8: Block-level, centered, with top margin.
+         - font-bold text-emerald-600 dark:text-emerald-300: Bold text with themed color.
+         - hover:underline hover:text-emerald-800 dark:hover:text-emerald-200: Underline and color change on hover.
+         - transition-colors duration-200: Smooth color transition. -->
+    <a href="{{ url_for('profile') }}" class="block text-center mt-8 font-bold text-emerald-600 dark:text-emerald-300 hover:underline hover:text-emerald-800 dark:hover:text-emerald-200 transition-colors duration-200">
+        <svg class="w-5 h-5 inline-block mr-2 transform -translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Back to Profile
+    </a>
+</div>
+{% endblock %}

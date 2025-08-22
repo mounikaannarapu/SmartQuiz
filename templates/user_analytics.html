@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+{% block title %}User Analytics{% endblock %}
+
+{% block content %}
+<style>
+  /* Fade-in animation */
+  .fade-in {
+    animation: fadeIn 0.8s ease forwards;
+    opacity: 0;
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  /* Table row hover animation */
+  tbody tr:hover {
+    background-color: #f3f4f6; /* Tailwind gray-100 */
+    transition: background-color 0.3s ease;
+  }
+</style>
+
+<div class="max-w-5xl mx-auto mt-12 p-6 bg-white rounded-lg shadow-md fade-in">
+  <h2 class="text-3xl font-bold text-center mb-8 text-indigo-600 animate-pulse">📊 Your Quiz Analytics</h2>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10 text-center">
+    <div class="p-6 bg-blue-50 rounded-lg shadow hover:shadow-lg transition-shadow duration-300">
+      <h3 class="text-xl font-semibold mb-2 text-blue-700">Total Quizzes Attempted</h3>
+      <p class="text-4xl font-extrabold text-blue-900">{{ total_attempts }}</p>
+    </div>
+
+    <div class="p-6 bg-green-50 rounded-lg shadow hover:shadow-lg transition-shadow duration-300">
+      <h3 class="text-xl font-semibold mb-2 text-green-700">Average Score</h3>
+      <p class="text-4xl font-extrabold text-green-900">
+        {% if avg_score is not none %}
+          {{ avg_score }}%
+        {% else %}
+          N/A
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="p-6 bg-purple-50 rounded-lg shadow hover:shadow-lg transition-shadow duration-300">
+      <h3 class="text-xl font-semibold mb-2 text-purple-700">Best Score</h3>
+      <p class="text-4xl font-extrabold text-purple-900">
+        {% if best_score is not none %}
+          {{ best_score }}%
+        {% else %}
+          N/A
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <!-- Score Trend Line Chart -->
+  <section class="mb-14">
+    <h3 class="text-2xl font-semibold mb-4 text-gray-800">📈 Your Score Over Time</h3>
+    {% if all_attempts %}
+      <canvas id="scoreTrendChart" class="w-full h-64 rounded-lg shadow-md"></canvas>
+    {% else %}
+      <p class="text-gray-500 italic">No quiz attempts to display.</p>
+    {% endif %}
+  </section>
+
+  <!-- Attempt History & Pie Chart -->
+  <section>
+    <h3 class="text-2xl font-semibold mb-6 text-gray-800">📅 All Quiz Attempts</h3>
+    {% if all_attempts %}
+    <div class="grid md:grid-cols-2 gap-10">
+      <!-- Table -->
+      <div class="overflow-x-auto rounded-lg shadow-md fade-in">
+        <table class="min-w-full border-collapse text-sm text-gray-700">
+          <thead class="bg-gray-100 text-gray-700">
+            <tr>
+              <th class="py-3 px-4 text-left font-medium border-b border-gray-300">Quiz Title</th>
+              <th class="py-3 px-4 text-left font-medium border-b border-gray-300">Score</th>
+              <th class="py-3 px-4 text-left font-medium border-b border-gray-300">Percentage</th>
+              <th class="py-3 px-4 text-left font-medium border-b border-gray-300">Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for attempt in all_attempts %}
+            <tr class="cursor-pointer hover:bg-gray-100 transition-colors duration-300">
+              <td class="py-3 px-4 border-b border-gray-200">{{ attempt.quiz.title }}</td>
+              <td class="py-3 px-4 border-b border-gray-200">{{ attempt.score }}/{{ attempt.total }}</td>
+              <td class="py-3 px-4 border-b border-gray-200">
+                {% if attempt.total %}
+                  {{ (attempt.score * 100 / attempt.total) | round(2) }}%
+                {% else %}
+                  N/A
+                {% endif %}
+              </td>
+              <td class="py-3 px-4 border-b border-gray-200">{{ attempt.timestamp.strftime('%b %d, %Y %I:%M %p') }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pie Chart -->
+      <div class="flex flex-col items-center justify-center bg-gray-50 rounded-lg shadow-md p-6 fade-in">
+        <h4 class="text-lg font-semibold text-gray-700 mb-4">🎯 Score Distribution</h4>
+        <canvas id="scorePieChart" width="300" height="300" class="rounded-lg"></canvas>
+      </div>
+    </div>
+    {% else %}
+      <p class="text-gray-500 italic text-center">No attempts yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{% if all_attempts %}
+<script>
+  // Line Chart: Score Trend Over Time
+  const ctx = document.getElementById('scoreTrendChart').getContext('2d');
+  const labels = [
+    {% for attempt in all_attempts %}
+      "{{ attempt.quiz.title | escape }}",
+    {% endfor %}
+  ];
+  const data = [
+    {% for attempt in all_attempts %}
+      {% if attempt.total %}
+        {{ ((attempt.score / attempt.total) * 100) | round(2) }},
+      {% else %}
+        0,
+      {% endif %}
+    {% endfor %}
+  ];
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Score (%)',
+        data: data,
+        backgroundColor: 'rgba(99, 102, 241, 0.25)',
+        borderColor: 'rgba(99, 102, 241, 1)',
+        borderWidth: 3,
+        tension: 0.35,
+        fill: true,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        hoverBackgroundColor: 'rgba(99, 102, 241, 0.7)'
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 100,
+          ticks: {
+            stepSize: 10,
+            callback: function(value) { return value + '%' }
+          },
+          grid: {
+            color: '#e5e7eb' // Tailwind gray-200
+          }
+        },
+        x: {
+          grid: {
+            display: false
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          labels: {
+            font: { size: 14, weight: 'bold' },
+            color: '#4f46e5' // Indigo-600
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              return context.parsed.y + '%';
+            }
+          }
+        }
+      }
+    }
+  });
+
+  // Pie Chart: Score Distribution
+  const scoreCategories = { high: 0, medium: 0, low: 0 };
+  {% for attempt in all_attempts %}
+    {% if attempt.total %}
+      const percent{{ loop.index }} = {{ ((attempt.score / attempt.total) * 100) | round(2) }};
+      if (percent{{ loop.index }} >= 80) {
+        scoreCategories.high++;
+      } else if (percent{{ loop.index }} >= 50) {
+        scoreCategories.medium++;
+      } else {
+        scoreCategories.low++;
+      }
+    {% endif %}
+  {% endfor %}
+
+  const pieCtx = document.getElementById('scorePieChart').getContext('2d');
+  new Chart(pieCtx, {
+    type: 'pie',
+    data: {
+      labels: ['High (80–100%)', 'Medium (50–79%)', 'Low (<50%)'],
+      datasets: [{
+        data: [scoreCategories.high, scoreCategories.medium, scoreCategories.low],
+        backgroundColor: [
+          'rgba(34, 197, 94, 0.75)',   // Green
+          'rgba(253, 224, 71, 0.75)',  // Yellow
+          'rgba(239, 68, 68, 0.75)'    // Red
+        ],
+        borderColor: [
+          'rgba(34, 197, 94, 1)',
+          'rgba(253, 224, 71, 1)',
+          'rgba(239, 68, 68, 1)'
+        ],
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            font: { size: 14, weight: 'bold' }
+          }
+        }
+      }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

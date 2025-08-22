@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-10 px-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg border-t-4 border-blue-500 dark:border-blue-700 animate-fadeInUp">
+    <center>
+        <h2 class="text-5xl font-extrabold text-blue-800 dark:text-blue-300 text-center mb-10 pb-4 border-b-4 border-amber-500 dark:border-amber-600 inline-block mx-auto transform hover:scale-105 transition-transform duration-300">
+            Dashboard
+        </h2>
+    </center>
+
+    <!-- Search Bar -->
+    <form method="GET" action="{{ url_for('dashboard') }}" class="mb-10 flex justify-center">
+        <input type="text" name="search" value="{{ request.args.get('search', '') }}"
+               placeholder="Search quizzes by name..."
+               class="w-full sm:w-2/3 px-5 py-3 rounded-l-lg border border-blue-300 dark:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400 dark:focus:ring-blue-700 dark:bg-gray-700 dark:text-white"
+        >
+        <button type="submit"
+                class="px-6 py-3 bg-blue-500 text-white font-bold rounded-r-lg hover:bg-blue-600 transition-all duration-300">
+            Search
+        </button>
+    </form>
+
+    {% if quizzes %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for quiz in quizzes %}
+                <div class="p-7 border-l-4 border-blue-500 dark:border-blue-600 rounded-xl bg-gray-50 dark:bg-gray-700 shadow-md hover:shadow-xl transition-all duration-300 ease-in-out transform hover:-translate-y-2 animate-fadeInUp" style="animation-delay: {{ loop.index * 0.1 }}s;">
+                    <h3 class="text-2xl font-semibold mb-3 text-blue-700 dark:text-blue-300">{{ quiz.title }}</h3>
+                    <p class="text-gray-700 dark:text-gray-200 mb-5">{{ quiz.description }}</p>
+
+                    {% if user.role != 'admin' %}
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                            <strong>Created by:</strong> {{ quiz.creator.name if quiz.creator else 'Admin' }}
+                        </p>
+                    {% endif %}
+
+                    <a href="{{ url_for('take_quiz', quiz_id=quiz.id) }}"
+                       class="inline-block bg-amber-500 text-white px-6 py-3 rounded-lg hover:bg-amber-600 transition-all duration-300 font-bold shadow-md hover:shadow-lg transform hover:scale-105">
+                        <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                        </svg>
+                        Take Quiz
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-center text-xl text-gray-700 dark:text-gray-300 bg-blue-50 dark:bg-gray-700 mt-16 p-6 rounded-xl shadow-md mx-auto max-w-lg animate-fadeIn border-l-4 border-amber-500 dark:border-amber-600">
+            <svg class="w-9 h-9 mx-auto mb-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            No quizzes are available at the moment.
+        </p>
+    {% endif %}
+
+    <div class="mt-12 text-center">
+        <a href="{{ url_for('dashboard') }}"
+           class="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 font-medium transition-colors duration-200 group">
+            <svg class="w-5 h-5 mr-2 transform group-hover:-translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

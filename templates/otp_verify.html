@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP - SmartQuiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Keyframe animation for fade-in */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <!-- Main container for the Verify OTP form.
+         - max-w-xl: Slightly smaller maximum width.
+         - mx-auto: Centers the form horizontally.
+         - p-10: More generous padding.
+         - bg-white dark:bg-gray-800: Background color for light and dark modes.
+         - rounded-3xl: Even more rounded corners for a softer, modern look.
+         - shadow-2xl: Larger shadow for more depth.
+         - border-b-8 border-teal-400 dark:border-teal-600: A prominent bottom border for accent.
+         - animate-fadeIn: Applies a fade-in animation on load. -->
+    <div class="max-w-xl w-full mx-auto p-10 bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border-b-8 border-teal-400 dark:border-teal-600 animate-fadeIn">
+        <!-- Heading for the form.
+             - text-4xl font-extrabold: Large and very bold text.
+             - text-blue-700 dark:text-blue-300: Text color for the new theme.
+             - mb-8: Bottom margin.
+             - text-center: Centers the text.
+             - pb-4 border-b-4 border-orange-400 dark:border-orange-600: Bottom border for emphasis.
+             - inline-block mx-auto: Allows the border to fit the text width and centers it.
+             - transform hover:scale-105 transition-transform duration-300: Subtle scale animation on hover. -->
+        <h2 class="text-4xl font-extrabold text-blue-700 dark:text-blue-300 mb-8 text-center pb-4 border-b-4 border-orange-400 dark:border-orange-600 inline-block mx-auto transform hover:scale-105 transition-transform duration-300">Verify Your OTP</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, msg in messages %}
+                    <!-- Flashed message container.
+                         - mb-5: Bottom margin.
+                         - p-4: Padding inside.
+                         - rounded-xl: Rounded corners.
+                         - text-white: White text.
+                         - Conditional background colors based on message category.
+                         - shadow-md: Small shadow for messages. -->
+                    <div class="mb-5 p-4 rounded-xl text-white font-medium shadow-md 
+                        {% if category == 'success' %}bg-green-600
+                        {% elif category == 'danger' %}bg-red-600
+                        {% elif category == 'info' %}bg-blue-600
+                        {% endif %}">
+                        {{ msg }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Form for OTP verification.
+             - method="POST" action="{{ url_for('register') }}": Standard form attributes.
+             - space-y-6: Adds vertical spacing between form elements. -->
+        <form method="POST" action="{{ url_for('register') }}" class="space-y-6">
+            <div>
+                <!-- Label for OTP input.
+                     - block: Makes the label a block-level element.
+                     - text-gray-700 dark:text-gray-200: Text color for light and dark modes.
+                     - font-semibold: Semi-bold font.
+                     - mb-2: Bottom margin. -->
+                <label for="otp_code" class="block text-gray-700 dark:text-gray-200 font-semibold mb-2">Enter the OTP sent to your email</label>
+                <!-- Input field for OTP.
+                     - w-full: Takes full width.
+                     - px-5 py-3: More padding inside the input.
+                     - border border-gray-300 dark:border-gray-600: Border color.
+                     - rounded-xl: More rounded corners.
+                     - bg-gray-50 dark:bg-gray-700: Background color for input.
+                     - text-gray-800 dark:text-gray-100: Text color for input.
+                     - focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent: Focus styles with teal ring.
+                     - shadow-sm: Small shadow. -->
+                <input 
+                    required 
+                    type="text" 
+                    class="w-full px-5 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent shadow-sm transition-all duration-200 text-center text-lg tracking-widest" 
+                    id="otp_code" 
+                    name="otp_code" 
+                    maxlength="6" 
+                    pattern="\d{6}" 
+                    placeholder="______"
+                />
+            </div>
+            <!-- Verify OTP Button.
+                 - w-full: Takes full width.
+                 - bg-teal-500 hover:bg-teal-600: Vibrant teal background for the new theme.
+                 - text-white font-bold: White, bold text.
+                 - py-4 rounded-full: More padding and fully rounded corners.
+                 - shadow-lg hover:shadow-xl: Larger shadow on hover.
+                 - transition-all duration-300: Smooth transitions for all properties.
+                 - transform hover:scale-105: Scale animation on hover. -->
+            <button type="submit" class="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-4 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-400">
+                Verify OTP
+            </button>
+        </form>
+
+        <!-- Resend OTP form.
+             - mt-6: Top margin. -->
+        <form method="POST" action="{{ url_for('register') }}" class="mt-6" id="resend-form">
+            <input type="hidden" name="resend_otp" value="1" />
+            <!-- Resend OTP Button.
+                 - w-full: Takes full width.
+                 - bg-gray-400 hover:bg-gray-500: Gray background for secondary action.
+                 - disabled: Initially disabled.
+                 - text-white font-bold: White, bold text.
+                 - py-3 rounded-full: Padding and fully rounded corners.
+                 - shadow-md hover:shadow-lg: Shadow effects.
+                 - transition-all duration-300: Smooth transitions.
+                 - focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300: Focus styles. -->
+            <button type="submit" class="w-full bg-gray-400 hover:bg-gray-500 text-white font-bold py-3 rounded-full shadow-md hover:shadow-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300 disabled:opacity-50 disabled:cursor-not-allowed" id="resend-btn" disabled>
+                Resend OTP (<span id="timer"></span>s)
+            </button>
+        </form>
+
+        <!-- Additional links.
+             - mt-6: Top margin.
+             - text-center: Centers the text.
+             - text-gray-600 dark:text-gray-400: Text color for light and dark modes.
+             - text-base: Slightly larger font size. -->
+        <p class="mt-6 text-center text-base text-gray-600 dark:text-gray-400">
+            Didn't receive the code? You can resend the OTP.<br />
+            Or <a href="{{ url_for('register') }}" class="text-blue-600 dark:text-blue-400 hover:underline font-semibold">Register</a>.
+        </p>
+    </div>
+
+<script>
+    // Countdown timer for resend OTP button
+    let cooldown = 60; // Default cooldown value, previously {{ resend_cooldown if resend_cooldown is defined else 60 }}
+    const resendBtn = document.getElementById('resend-btn');
+    const timerSpan = document.getElementById('timer');
+
+    function countdown() {
+        if (cooldown > 0) {
+            resendBtn.disabled = true;
+            timerSpan.textContent = cooldown;
+            cooldown--;
+            setTimeout(countdown, 1000);
+        } else {
+            resendBtn.disabled = false;
+            timerSpan.textContent = '';
+            resendBtn.textContent = 'Resend OTP';
+        }
+    }
+
+    // Start the countdown when the DOM content is fully loaded
+    window.addEventListener('DOMContentLoaded', countdown);
+</script>
+</body>
+</html>
+{% endblock %}

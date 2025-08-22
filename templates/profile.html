@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Main container for the User Profile page.
+     - max-w-4xl: Sets a maximum width for the content on larger screens.
+     - mx-auto: Centers the content horizontally.
+     - py-12 px-8: Generous padding inside the container.
+     - bg-gray-100 dark:bg-gray-950: Background color for light and dark modes, providing a clean, deep base.
+     - rounded-xl: Subtle rounded corners.
+     - shadow-2xl: Prominent shadow for depth.
+     - animate-fadeInUp: Applies a fade-in and slide-up animation on load for a smooth entrance. -->
+<div class="max-w-4xl mx-auto py-12 px-8 bg-gray-100 dark:bg-gray-950 rounded-xl shadow-2xl animate-fadeInUp">
+
+    <!-- Profile Header Section.
+         - flex items-center space-x-8 mb-10: Uses flexbox for horizontal alignment, adds spacing, and bottom margin. -->
+    <div class="flex items-center space-x-8 mb-10">
+        <!-- User Avatar (Initial).
+             - flex-shrink-0: Prevents the avatar from shrinking.
+             - h-24 w-24 rounded-full: Sets height, width, and makes it circular.
+             - bg-yellow-500: Vibrant yellow background for the avatar.
+             - flex items-center justify-center: Centers the text inside the circle.
+             - text-white text-4xl font-bold: White, large, bold text for the initial.
+             - shadow-md: Adds a subtle shadow. -->
+        <div class="flex-shrink-0 h-24 w-24 rounded-full bg-yellow-500 flex items-center justify-center text-white text-4xl font-bold shadow-md">
+            {{ user.name[0]|upper }}
+        </div>
+        <div>
+            <!-- User Name.
+                 - text-4xl font-extrabold: Large, very bold text.
+                 - text-blue-800 dark:text-blue-300: Text color for the new theme. -->
+            <h1 class="text-4xl font-extrabold text-blue-800 dark:text-blue-300">{{ user.name }}</h1>
+            <!-- User Email.
+                 - text-lg text-gray-600 dark:text-gray-300: Larger text for email. -->
+            <p class="text-lg text-gray-600 dark:text-gray-300">{{ user.email }}</p>
+            <!-- User Role.
+                 - text-lg text-gray-600 dark:text-gray-300 capitalize: Larger text for role, capitalized.
+                 - font-bold text-yellow-600 dark:text-yellow-400: Bold and themed color for the role value. -->
+            <p class="text-lg text-gray-600 dark:text-gray-300 capitalize">Role: <span class="font-bold text-yellow-600 dark:text-yellow-400">{{ user.role }}</span></p>
+        </div>
+    </div>
+
+    <!-- User Details Section.
+         - grid grid-cols-1 md:grid-cols-2 gap-8 mb-12: Responsive grid layout for personal info and quiz stats, with increased gap. -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+        <div>
+            <!-- Heading for Personal Info.
+                 - text-2xl font-bold text-blue-700 dark:text-blue-200: Larger, bold text with themed color.
+                 - mb-4 pb-2 border-b-2 border-yellow-300 dark:border-yellow-500: Bottom border for separation. -->
+            <h2 class="text-2xl font-bold text-blue-700 dark:text-blue-200 mb-4 pb-2 border-b-2 border-yellow-300 dark:border-yellow-500">Personal Info</h2>
+            <!-- List of Personal Info.
+                 - text-gray-700 dark:text-gray-200 space-y-3: Text color and increased vertical spacing. -->
+            <ul class="text-gray-700 dark:text-gray-200 space-y-3">
+                <li><span class="font-semibold text-gray-800 dark:text-gray-100">Phone:</span> {{ user.phone or 'N/A' }}</li>
+                <li><span class="font-semibold text-gray-800 dark:text-gray-100">Address:</span> {{ user.address or 'N/A' }}</li>
+                <li><span class="font-semibold text-gray-800 dark:text-gray-100">Date of Birth:</span>
+                    {% if user.dob %}{{ user.dob.strftime('%Y-%m-%d') }}{% else %}N/A{% endif %}
+                </li>
+                <li><span class="font-semibold text-gray-800 dark:text-gray-100">Gender:</span> {{ user.gender or 'N/A' }}</li>
+            </ul>
+        </div>
+
+        {% if user.role == 'admin' %}
+        <div>
+            <h2 class="text-2xl font-bold text-blue-700 dark:text-blue-200 mb-4 pb-2 border-b-2 border-yellow-300 dark:border-yellow-500">Quiz Stats</h2>
+            <ul class="text-gray-700 dark:text-gray-200 space-y-3">
+                <li><span class="font-semibold text-gray-800 dark:text-gray-100">Quizzes Created:</span> {{ quizzes_created }}</li>
+                <li><span class="font-semibold text-gray-800 dark:text-gray-100">Quizzes Deleted:</span> {{ quizzes_deleted }}</li>
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Leaderboard for Normal Users.
+         - Displayed only if the user is not an admin and leaderboard data exists. -->
+    {% if user.role != 'admin' and leaderboard %}
+    <div class="mb-12">
+        <h2 class="text-3xl font-bold text-blue-700 dark:text-blue-200 mb-6 pb-2 border-b-2 border-yellow-300 dark:border-yellow-500">Leaderboard</h2>
+        <!-- Table container for leaderboard.
+             - overflow-x-auto: Enables horizontal scrolling.
+             - bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700: Consistent table styling. -->
+        <div class="overflow-x-auto bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <thead class="bg-blue-50 dark:bg-blue-900">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-sm font-semibold text-blue-700 dark:text-blue-200 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">Rank</th>
+                        <th class="px-6 py-4 text-left text-sm font-semibold text-blue-700 dark:text-blue-200 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">Name</th>
+                        <th class="px-6 py-4 text-left text-sm font-semibold text-blue-700 dark:text-blue-200 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">Score</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-100 dark:divide-gray-700">
+                    {% for entry in leaderboard %}
+                    <!-- Table Row.
+                         - even:bg-gray-50 dark:even:bg-gray-700: Alternating row background.
+                         - hover:bg-blue-100 dark:hover:bg-blue-700: Hover effect.
+                         - bg-yellow-50 dark:bg-yellow-900 font-bold text-yellow-800 dark:text-yellow-200: Highlight for current user's row. -->
+                    <tr class="{% if entry.user_id == user.id %}bg-yellow-50 dark:bg-yellow-900 font-bold text-yellow-800 dark:text-yellow-200{% else %}even:bg-gray-50 dark:even:bg-gray-700 hover:bg-blue-100 dark:hover:bg-blue-700{% endif %} transition-colors duration-150">
+                        <td class="px-6 py-4 text-base">{{ entry.rank }}</td>
+                        <td class="px-6 py-4 text-base">
+                            {% if entry.user_id == user.id %}<span class="text-blue-700 dark:text-blue-300">You</span>{% else %}{{ entry.name }}{% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-base">{{ entry.score }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons.
+         - mt-10 flex justify-center space-x-8: Top margin, flexbox for centering, and increased spacing. -->
+    <div class="mt-10 flex justify-center space-x-8">
+        <!-- Edit Profile Button (Primary).
+             - px-10 py-4: Generous padding.
+             - bg-blue-600 text-white: Blue background with white text.
+             - rounded-full: Fully rounded button.
+             - hover:bg-blue-700: Darker blue on hover.
+             - transition-all duration-300: Smooth transitions.
+             - font-bold shadow-lg transform hover:scale-105: Bold text, shadow, and scale animation on hover. -->
+        <a href="{{ url_for('profile_edit') }}" class="px-10 py-4 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-all duration-300 font-bold shadow-lg transform hover:scale-105">
+            <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+            Edit Profile
+        </a>
+        <!-- Dashboard Button (Secondary).
+             - border border-blue-600 text-blue-600: Blue border and text.
+             - hover:bg-blue-100 dark:hover:bg-blue-900: Light blue background on hover.
+             - dark:text-blue-300 dark:border-blue-400: Dark mode specific colors. -->
+        <a href="{{ url_for('dashboard') }}" class="px-10 py-4 border border-blue-600 text-blue-600 rounded-full hover:bg-blue-100 dark:hover:bg-blue-900 dark:text-blue-300 dark:border-blue-400 transition-all duration-300 font-bold shadow-lg transform hover:scale-105">
+            <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m0 0l-7 7m7-7v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+            Dashboard
+        </a>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Take Quiz - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<!-- Main container with animated background and smooth slide-in -->
+<div class="max-w-4xl mx-auto p-10 bg-gradient-to-br from-white/80 to-emerald-50 dark:from-gray-900 dark:to-gray-800 rounded-2xl shadow-2xl animate-fade-in-up motion-safe:animate-slide-in-up duration-700">
+    
+    <!-- Quiz Title with scale + pulse animation -->
+    <h1 class="text-4xl sm:text-5xl font-bold text-center text-emerald-700 dark:text-emerald-300 mb-10 animate-pulse scale-105 transition-transform duration-500">
+        {{ quiz.title }}
+    </h1>
+
+    <!-- Quiz Form -->
+    <form method="post" action="{{ url_for('submit_quiz', quiz_id=quiz.id) }}" class="space-y-10">
+        {% for q in questions %}
+            {% set qtype = (q.question_type or '').lower() %}
+
+            <!-- Question Card with zoom and fade animation -->
+            <fieldset class="bg-white dark:bg-gray-900 border border-emerald-300 dark:border-emerald-600 rounded-2xl p-6 shadow-lg transform transition duration-300 hover:shadow-2xl hover:scale-[1.025] animate-fade-in motion-safe:animate-zoom-in">
+                <legend class="text-xl sm:text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4 border-b pb-2 border-emerald-400">
+                    {{ loop.index }}. {{ q.question_text }}
+                </legend>
+
+                {% if qtype == 'mcq' %}
+                    {% if q.option_a or q.option_b or q.option_c or q.option_d %}
+                        <div class="space-y-4">
+                            {% for option in ['a', 'b', 'c', 'd'] %}
+                                {% set val = q['option_' ~ option] %}
+                                {% if val %}
+                                    <label class="flex items-center space-x-3 cursor-pointer text-lg text-gray-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-300 transition-all duration-200">
+                                        <input type="radio" name="q_{{ q.id }}" value="{{ val }}" required
+                                               class="h-5 w-5 accent-emerald-600 dark:accent-emerald-400 transition-all duration-150">
+                                        <span>{{ val }}</span>
+                                    </label>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="italic text-gray-500 dark:text-gray-400">No options available.</p>
+                    {% endif %}
+
+                {% elif qtype == 'fill_blank' %}
+                    <input type="text" name="q_{{ q.id }}" placeholder="Your answer here" required
+                           class="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-emerald-500 transition duration-300 ease-in-out shadow-sm">
+
+                {% elif qtype == 'true_false' %}
+                    <div class="space-y-4">
+                        {% for option in ['True', 'False'] %}
+                            <label class="flex items-center space-x-3 cursor-pointer text-lg text-gray-700 dark:text-gray-200 hover:text-emerald-600 dark:hover:text-emerald-300 transition-all duration-200">
+                                <input type="radio" name="q_{{ q.id }}" value="{{ option }}" required
+                                       class="h-5 w-5 accent-emerald-600 dark:accent-emerald-400 transition-all duration-150">
+                                <span>{{ option }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+
+                {% else %}
+                    <input type="text" name="q_{{ q.id }}" placeholder="Your answer here" required
+                           class="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-emerald-500 transition duration-300 ease-in-out shadow-sm">
+                {% endif %}
+            </fieldset>
+        {% endfor %}
+
+        <!-- Submit Button with bounce and glowing effect -->
+        <button type="submit"
+                class="w-full mt-8 px-6 py-4 rounded-full text-white bg-gradient-to-r from-emerald-500 to-emerald-700 hover:from-emerald-600 hover:to-emerald-800 font-semibold text-lg shadow-lg transform hover:scale-105 transition-all duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 animate-bounce">
+            <svg class="w-5 h-5 inline-block mr-2" fill="none" stroke="currentColor"
+                 viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Submit Quiz
+        </button>
+    </form>
+</div>
+{% endblock %}

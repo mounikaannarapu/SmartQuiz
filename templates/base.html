@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <title>SmartQuiz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Tailwind CSS configuration for dark mode and custom animations
+    tailwind.config = {
+      darkMode: 'class', // Enable dark mode based on the 'dark' class on the html element
+      theme: {
+        extend: {
+          fontFamily: {
+            // Define 'inter' font family, prioritizing 'Inter' from Google Fonts
+            // and falling back to generic sans-serif fonts.
+            inter: ['Inter', 'sans-serif'],
+          },
+          // Custom keyframe animations for entrance effects
+          keyframes: {
+            fadeInUp: {
+              '0%': { opacity: '0', transform: 'translateY(20px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+          },
+          // Apply custom keyframe animations as Tailwind utility classes
+          animation: {
+            fadeInUp: 'fadeInUp 0.6s ease-out forwards', // For main content entrance
+            fadeIn: 'fadeIn 0.5s ease-out forwards',     // For general fade-in
+          },
+        },
+      },
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<!--
+  Body styling:
+  - h-full: Occupy full viewport height
+  - bg-gradient-to-br: Apply a subtle background gradient
+  - from-indigo-50/dark:from-gray-950 to-white/dark:to-gray-900: Gradient colors for light/dark mode
+  - text-gray-800/dark:text-gray-100: Text color for light/dark mode
+  - font-inter: Use the custom 'Inter' font
+  - antialiased: Apply font smoothing
+  - transition-colors duration-500: Smooth color transitions for dark mode
+  - overflow-x-hidden: Prevent horizontal scrolling
+-->
+<body class="h-full bg-gradient-to-br from-indigo-50 dark:from-gray-950 to-white dark:to-gray-900 text-gray-800 dark:text-gray-100 font-inter antialiased transition-colors duration-500 overflow-x-hidden">
+
+  <div class="lg:hidden flex items-center justify-between p-4 bg-white dark:bg-gray-800 shadow-lg fixed w-full top-0 left-0 z-30">
+    <h2 class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">SmartQuiz</h2>
+    <!--
+      Hamburger icon button:
+      - w-8 h-8 flex flex-col justify-around: Sizing and layout for the bars
+      - transition-all duration-300: Smooth transition for icon animation
+    -->
+    <button id="sidebarToggle" aria-label="Toggle Sidebar" class="text-gray-700 dark:text-white hover:text-indigo-500 focus:outline-none relative w-8 h-8 flex flex-col justify-around transition-all duration-300">
+      <span class="block w-full h-0.5 bg-current transition-all duration-300 origin-center" id="bar1"></span>
+      <span class="block w-full h-0.5 bg-current transition-all duration-300 origin-center" id="bar2"></span>
+      <span class="block w-full h-0.5 bg-current transition-all duration-300 origin-center" id="bar3"></span>
+    </button>
+  </div>
+
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden opacity-0 transition-opacity duration-300 lg:hidden"></div>
+
+  <!--
+    Sidebar:
+    - fixed top-0 left-0 h-full w-64: Fixed position, full height, 64 units width
+    - bg-white/dark:bg-gray-800: Background color for light/dark mode
+    - shadow-xl: Large shadow for depth
+    - px-6 py-8: Padding
+    - border-r border-gray-200/dark:border-gray-700: Right border
+    - z-50: High z-index to be above other content
+    - transform -translate-x-full lg:translate-x-0: Initially hidden on mobile, visible on desktop
+    - transition-transform duration-300 ease-in-out: Smooth sidebar slide animation
+  -->
+  <aside id="sidebar" class="fixed top-0 left-0 h-full w-64 bg-white dark:bg-gray-800 shadow-xl px-6 py-8 border-r border-gray-200 dark:border-gray-700 z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+    <h2 class="text-3xl font-extrabold text-indigo-700 dark:text-indigo-400 mb-8 pb-2 border-b border-indigo-200 dark:border-indigo-700">SmartQuiz</h2>
+
+    <nav class="space-y-3">
+      {% if session.get('user_id') %}
+        {% if session.get('role') == 'admin' %}
+            <button id="darkToggle" class="flex items-center justify-center px-4 py-2 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 w-full font-semibold shadow-md hover:shadow-lg transition-all duration-200">
+      <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+      <span>Toggle Dark Mode</span>
+    </button>
+          <a href="{{ url_for('dashboard') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+            <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m0 0l-7 7m7-7v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+            Dashboard
+          </a>
+          <a href="{{ url_for('create_quiz') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+            <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            Create Quiz
+          </a>
+          <a href="{{ url_for('quiz_list') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+            <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+            Manage Quizzes
+          </a>
+          <a href="{{ url_for('admin_analytics') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+            <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.0010 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
+            Analytics
+          </a>
+          <a href="{{ url_for('user_list') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+            <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H2m2-2a4 4 0 108 0H4zm16 0a4 4 0 103.356-1.857M17 12v-2A3 3 0 005.354 5.857m1.465 1.465A3 3 0 0012 10a3 3 0 00-2.28 1.143m-6.42-1.465a3 3 0 00-1.144 2.28 3 3 0 001.144 2.28M12 12c-1.657 0-3-1.343-3-3s1.343-3 3-3 3 1.343 3 3-1.343 3-3 3z"></path></svg>
+            Users
+          </a>
+          <a href="{{ url_for('profile') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+            <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+            Profile
+          </a>
+          <a href="{{ url_for('ask_ai') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-2 text-indigo-500 group-hover:text-indigo-700 dark:group-hover:text-indigo-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8s-9-3.582-9-8 4.03-8 9-8 9 3.582 9 8z" />
+  </svg>
+  Ask AI
+</a>
+          <a href="{{ url_for('logout') }}" class="flex items-center px-4 py-2 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-800 font-medium transition-all duration-200 group">
+            <svg class="w-5 h-5 mr-3 text-rose-500 dark:text-rose-400 group-hover:text-rose-600 dark:group-hover:text-rose-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+            Logout
+          </a>
+        {% else %}
+            <button id="darkToggle" class="flex items-center justify-center px-4 py-2 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 w-full font-semibold shadow-md hover:shadow-lg transition-all duration-200">
+      <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+      <span>Toggle Dark Mode</span>
+    </button>
+          <a href="{{ url_for('dashboard') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+            <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m0 0l-7 7m7-7v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+            Dashboard
+          </a>
+          <a href="{{ url_for('quiz_list') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+            <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+            Available Quizzes
+          </a>
+          <a href="{{ url_for('my_results') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+            <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 2v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            My Results
+          </a>
+          <a href="{{ url_for('user_analytics') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+            <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.0010 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
+            Analytics
+          </a>
+          <a href="{{ url_for('profile') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+            <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+            Profile
+          </a>
+          <a href="{{ url_for('logout') }}" class="flex items-center px-4 py-2 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-800 font-medium transition-all duration-200 group">
+            <svg class="w-5 h-5 mr-3 text-rose-500 dark:text-rose-400 group-hover:text-rose-600 dark:group-hover:text-rose-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+            Logout
+          </a>
+        {% endif %}
+      {% else %}
+        <a href="{{ url_for('login') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+          <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+          Login
+        </a>
+        <a href="{{ url_for('register') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+          <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+          Register
+        </a>
+      {% endif %}
+    </nav>
+
+    <hr class="my-6 border-gray-300 dark:border-gray-600" />
+
+    <nav class="space-y-3">
+      <a href="{{ url_for('about') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+        <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        About
+      </a>
+      <a href="{{ url_for('help_page') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+        <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9.247a4.125 4.125 0 110 5.506M15.772 9.247a4.125 4.125 0 100 5.506M18 12a8.966 8.966 0 01-3 6m0 0c1.55-1.55 3-3.4 3-6s-1.45-4.45-3-6m0 0c-1.55 1.55-3 3.4-3 6s1.45 4.45 3 6"></path></svg>
+        Help
+      </a>
+      <a href="{{ url_for('contact') }}" class="flex items-center px-4 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-gray-700 dark:hover:text-indigo-200 font-medium transition-all duration-200 group">
+        <svg class="w-5 h-5 mr-3 text-gray-500 dark:text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8m-2 4v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7"></path></svg>
+        Contact
+      </a>
+    </nav>
+
+    <hr class="my-6 border-gray-300 dark:border-gray-600" />
+
+    <button id="darkToggle" class="flex items-center justify-center px-4 py-2 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 w-full font-semibold shadow-md hover:shadow-lg transition-all duration-200">
+      <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+      <span>Toggle Dark Mode</span>
+    </button>
+  </aside>
+
+  <!--
+    Main Content Area:
+    - lg:ml-64: Margin-left on large screens to make space for the sidebar
+    - p-8: Padding
+    - min-h-screen: Minimum height to occupy full viewport height
+    - relative z-10: Positioning for z-index
+    - animate-fadeInUp: Applies the entrance animation defined in tailwind.config
+  -->
+  <main id="mainContent" class="lg:ml-64 p-8 min-h-screen relative z-10 animate-fadeInUp">
+    {% block content %}
+    <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg animate-fadeIn">
+      <h1 class="text-4xl font-extrabold text-indigo-700 dark:text-indigo-400 mb-6">Welcome to SmartQuiz!</h1>
+      <p class="text-lg text-gray-700 dark:text-gray-200 leading-relaxed mb-4">
+        SmartQuiz is your ultimate platform for creating, managing, and taking quizzes. Whether you're an educator looking to test your students, or a student eager to challenge your knowledge, SmartQuiz has you covered.
+      </p>
+      <p class="text-lg text-gray-700 dark:text-gray-200 leading-relaxed mb-6">
+        Navigate through the sidebar to explore features like creating new quizzes, managing existing ones, viewing your results, and much more.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4">
+        <a href="{{ url_for('quiz_list') }}" class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 transform hover:scale-105">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+          Browse Quizzes
+        </a>
+        <a href="{{ url_for('register') }}" class="inline-flex items-center justify-center px-6 py-3 border border-indigo-600 text-base font-medium rounded-full shadow-sm text-indigo-600 bg-white hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 transform hover:scale-105 dark:bg-gray-700 dark:text-indigo-300 dark:hover:bg-gray-600 dark:border-indigo-400">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+          Get Started
+        </a>
+      </div>
+    </div>
+    {% endblock %}
+  </main>
+
+  <script>
+    // Get references to DOM elements
+    const sidebar = document.getElementById("sidebar");
+    const toggleBtn = document.getElementById("sidebarToggle");
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+    const darkBtn = document.getElementById("darkToggle");
+    const htmlEl = document.documentElement;
+    const mainContent = document.getElementById("mainContent");
+    const bar1 = document.getElementById("bar1"); // Top bar of hamburger icon
+    const bar2 = document.getElementById("bar2"); // Middle bar of hamburger icon
+    const bar3 = document.getElementById("bar3"); // Bottom bar of hamburger icon
+
+    /**
+     * Opens the sidebar and applies necessary styles for mobile view.
+     */
+    function openSidebar() {
+      sidebar.classList.remove("-translate-x-full"); // Show sidebar
+      sidebarBackdrop.classList.remove("hidden", "opacity-0"); // Make backdrop visible
+      sidebarBackdrop.classList.add("opacity-100"); // Fade in backdrop
+      htmlEl.classList.add("overflow-hidden"); // Prevent scrolling on the body when sidebar is open
+      // Animate hamburger bars to form a cross
+      bar1.classList.add("rotate-45", "translate-y-2");
+      bar2.classList.add("opacity-0");
+      bar3.classList.add("-rotate-45", "-translate-y-2");
+    }
+
+    /**
+     * Closes the sidebar and reverts styles.
+     */
+    function closeSidebar() {
+      sidebar.classList.add("-translate-x-full"); // Hide sidebar
+      sidebarBackdrop.classList.remove("opacity-100"); // Start fading out backdrop
+      sidebarBackdrop.classList.add("opacity-0"); // Ensure backdrop fades out
+      htmlEl.classList.remove("overflow-hidden"); // Allow scrolling on the body
+      // Animate cross back to hamburger bars
+      bar1.classList.remove("rotate-45", "translate-y-2");
+      bar2.classList.remove("opacity-0");
+      bar3.classList.remove("-rotate-45", "-translate-y-2");
+      // Hide backdrop completely after its transition finishes
+      setTimeout(() => {
+        sidebarBackdrop.classList.add("hidden");
+      }, 300); // This timeout matches the transition duration of the backdrop
+    }
+
+    // Event listener for sidebar toggle button
+    toggleBtn.addEventListener("click", () => {
+      // Check if sidebar is currently hidden
+      if (sidebar.classList.contains("-translate-x-full")) {
+        openSidebar(); // If hidden, open it
+      } else {
+        closeSidebar(); // If visible, close it
+      }
+    });
+
+    // Event listener for clicking on the sidebar backdrop (closes sidebar)
+    sidebarBackdrop.addEventListener("click", () => {
+      closeSidebar();
+    });
+
+    // Event listener for dark mode toggle button
+    darkBtn.addEventListener("click", () => {
+      htmlEl.classList.toggle("dark"); // Toggle the 'dark' class on the html element
+      // Store the current theme preference in local storage
+      localStorage.setItem("theme", htmlEl.classList.contains("dark") ? "dark" : "light");
+    });
+
+    // Event listener for when the DOM content is fully loaded
+    document.addEventListener("DOMContentLoaded", () => {
+      // Check local storage for theme preference and apply it
+      if (localStorage.getItem("theme") === "dark") {
+        htmlEl.classList.add("dark");
+      }
+      // Trigger the main content entrance animation
+      // The 'animate-fadeInUp' class is already on the mainContent element,
+      // but adding it again ensures the animation restarts if the element
+      // was somehow re-rendered or if you wanted to explicitly trigger it.
+      // For a single load, it's often sufficient to just have the class in HTML.
+      // However, for dynamic content, you might remove and re-add this class.
+      mainContent.classList.add("animate-fadeInUp");
+    });
+
+    // Event listener for window resize to handle responsiveness
+    window.addEventListener('resize', () => {
+      // If screen is resized to large (desktop) and sidebar is still in mobile-hidden state,
+      // ensure it becomes visible by closing the mobile-specific state.
+      // 1024px is the 'lg' breakpoint in Tailwind CSS.
+      if (window.innerWidth >= 1024 && sidebar.classList.contains('-translate-x-full')) {
+        closeSidebar(); // This will reset the sidebar to its default desktop visible state
+      }
+    });
+  </script>
+</body>
+</html>

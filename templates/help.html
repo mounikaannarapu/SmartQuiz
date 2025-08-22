@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Help - SmartQuiz{% endblock %}
+
+{% block content %}
+<!-- Main container for the Help & Support page.
+     - max-w-6xl: Sets a maximum width for the content on larger screens.
+     - mx-auto: Centers the content horizontally.
+     - py-12 px-8: Generous padding for overall layout.
+     - bg-gray-100 dark:bg-gray-950: Background color for light and dark modes, providing a clean, deep base.
+     - rounded-xl: Subtle rounded corners.
+     - shadow-2xl: Prominent shadow for depth.
+     - animate-fadeInUp: Applies a fade-in and slide-up animation on load for a smooth entrance. -->
+<div class="max-w-6xl mx-auto py-12 px-8 bg-gray-100 dark:bg-gray-950 rounded-xl shadow-2xl animate-fadeInUp">
+    <div class="text-center mb-12">
+        <!-- Main Heading for the Help & Support section.
+             - text-5xl font-extrabold: Large and very bold text.
+             - text-emerald-700 dark:text-emerald-300: Text color for the professional theme.
+             - mb-4: Bottom margin.
+             - pb-4 border-b-4 border-amber-500 dark:border-amber-400: Prominent bottom border for emphasis.
+             - inline-block mx-auto: Allows the border to fit the text width and centers the heading.
+             - transform hover:scale-105 transition-transform duration-300: Subtle scale animation on hover. -->
+        <h1 class="text-5xl md:text-5xl font-extrabold text-emerald-700 dark:text-emerald-300 mb-4 pb-4 border-b-4 border-amber-500 dark:border-amber-400 inline-block mx-auto transform hover:scale-105 transition-transform duration-300">Help & Support</h1>
+        <!-- Sub-heading/Description for the Help section.
+             - text-gray-700 dark:text-gray-200: Text color for light and dark modes.
+             - text-lg md:text-xl: Responsive font size.
+             - max-w-3xl mx-auto: Sets max width and centers the paragraph. -->
+        <p class="text-gray-700 dark:text-gray-200 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
+            {% if user_role == 'admin' %}
+                Need assistance with managing <span class="font-semibold text-emerald-600 dark:text-emerald-400">SmartQuiz</span> as an Admin?
+            {% elif user_role == 'user' %}
+                Need help taking quizzes or using your profile?
+            {% else %}
+                New to <span class="font-semibold text-emerald-600 dark:text-emerald-400">SmartQuiz</span>? Here's how to get started:
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- Conditional Help Sections based on user_role.
+         - space-y-8: Increased vertical spacing between help cards. -->
+    <div class="space-y-8">
+        {% if user_role == 'admin' %}
+            <!-- Admin Help Card: How to view analytics.
+                 - bg-white dark:bg-gray-800: Background color for light and dark modes.
+                 - p-8: Generous padding.
+                 - rounded-xl: Rounded corners.
+                 - shadow-lg hover:shadow-xl: Larger shadow with hover effect.
+                 - transition-all duration-300: Smooth transitions.
+                 - transform hover:-translate-y-2: Lift effect on hover.
+                 - border-l-8 border-emerald-400 dark:border-emerald-600: Left border for accent. -->
+            <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-l-8 border-emerald-400 dark:border-emerald-600">
+                <!-- Card Heading.
+                     - text-2xl font-semibold text-emerald-700 dark:text-emerald-300: Themed text color.
+                     - mb-4 pb-2 border-b-2 border-amber-300 dark:border-amber-500: Bottom border for separation. -->
+                <h3 class="text-2xl font-semibold text-emerald-700 dark:text-emerald-300 mb-4 pb-2 border-b-2 border-amber-300 dark:border-amber-500">📊 How do I view analytics?</h3>
+                <p class="text-gray-700 dark:text-gray-200 text-base leading-relaxed">Go to the Dashboard and click on "Analytics" to view platform-wide quiz statistics and user performance.</p>
+            </div>
+            <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-l-8 border-amber-400 dark:border-amber-600">
+                <h3 class="text-2xl font-semibold text-emerald-700 dark:text-emerald-300 mb-4 pb-2 border-b-2 border-amber-300 dark:border-amber-500">➕ How do I manage quizzes?</h3>
+                <p class="text-gray-700 dark:text-gray-200 text-base leading-relaxed">Use the "Create Quiz" button on the dashboard to add quizzes manually or upload questions via Excel. You can also edit or delete quizzes from the quiz list.</p>
+            </div>
+
+        {% elif user_role == 'user' %}
+            <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-l-8 border-emerald-400 dark:border-emerald-600">
+                <h3 class="text-2xl font-semibold text-emerald-700 dark:text-emerald-300 mb-4 pb-2 border-b-2 border-amber-300 dark:border-amber-500">📝 How do I take a quiz?</h3>
+                <p class="text-gray-700 dark:text-gray-200 text-base leading-relaxed">Visit the "Dashboard", choose a quiz, and start. After completion, you’ll see your result instantly.</p>
+            </div>
+            <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-l-8 border-amber-400 dark:border-amber-600">
+                <h3 class="text-2xl font-semibold text-emerald-700 dark:text-emerald-300 mb-4 pb-2 border-b-2 border-amber-300 dark:border-amber-500">👤 How do I update my profile?</h3>
+                <p class="text-gray-700 dark:text-gray-200 text-base leading-relaxed">Click on "Profile" from the navigation bar and choose "Edit Profile" to update your information.</p>
+            </div>
+
+        {% else %}
+            <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-l-8 border-emerald-400 dark:border-emerald-600">
+                <h3 class="text-2xl font-semibold text-emerald-700 dark:text-emerald-300 mb-4 pb-2 border-b-2 border-amber-300 dark:border-amber-500">🔐 How do I register?</h3>
+                <p class="text-gray-700 dark:text-gray-200 text-base leading-relaxed">Click on the "Register" button in the top-right corner. Fill in your details and verify with OTP to create your account.</p>
+            </div>
+            <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-l-8 border-amber-400 dark:border-amber-600">
+                <h3 class="text-2xl font-semibold text-emerald-700 dark:text-emerald-300 mb-4 pb-2 border-b-2 border-amber-300 dark:border-amber-500">🔓 How do I login?</h3>
+                <p class="text-gray-700 dark:text-gray-200 text-base leading-relaxed">Click "Login", enter your email and password, and you’ll be taken to your dashboard.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Contact Support Section.
+         - mt-10: Top margin.
+         - text-center: Centers the content. -->
+    <div class="mt-10 text-center">
+        <h2 class="text-3xl font-bold text-emerald-700 dark:text-emerald-300 mb-6 pb-2 border-b-2 border-amber-300 dark:border-amber-500 inline-block mx-auto">Still Need Help?</h2>
+        <p class="text-xl text-gray-700 dark:text-gray-200 mb-6">
+            If you can't find the answer to your question here, please don't hesitate to reach out to our support team.
+        </p>
+        <!-- Contact Us Button.
+             - inline-flex items-center: Aligns icon and text.
+             - px-8 py-3: Padding.
+             - bg-emerald-600 text-white: Emerald background with white text.
+             - rounded-full: Fully rounded button.
+             - hover:bg-emerald-700: Darker emerald on hover.
+             - transition-all duration-300: Smooth transitions.
+             - font-bold shadow-lg transform hover:scale-105: Bold text, shadow, and scale animation on hover. -->
+        <a href="{{ url_for('contact') }}" class="inline-flex items-center px-8 py-3 bg-emerald-600 text-white rounded-full hover:bg-emerald-700 transition-all duration-300 font-bold shadow-lg transform hover:scale-105">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8m-2 4v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7"></path></svg>
+            Contact Support
+        </a>
+    </div>
+</div>
+{% endblock %}
